@@ -1,5 +1,5 @@
 extends CharacterBody3D
-signal stats_changed(health: float, hunger: float, thirst: float, wood: int, berries: int)
+signal stats_changed(health: float, hunger: float, thirst: float, wood: int, berries: int, water: int)
 
 @export var move_speed: float = 4.8
 @export var sprint_speed: float = 7.0
@@ -13,6 +13,7 @@ var hunger: float = 100.0
 var thirst: float = 100.0
 var wood: int = 0
 var berries: int = 0
+var water: int = 0
 var _survival_tick: float = 0.0
 var _joystick: Node
 
@@ -67,6 +68,8 @@ func collect_resource(resource_type: String, amount: int = 1) -> void:
 			wood += amount
 		"berry":
 			berries += amount
+		"water":
+			water += amount
 	_emit_stats()
 
 
@@ -79,9 +82,12 @@ func eat_berry() -> void:
 
 
 func drink_water() -> void:
-	thirst = minf(max_thirst, thirst + 25.0)
+	if water <= 0:
+		return
+	water -= 1
+	thirst = minf(max_thirst, thirst + 30.0)
 	_emit_stats()
 
 
 func _emit_stats() -> void:
-	stats_changed.emit(health, hunger, thirst, wood, berries)
+	stats_changed.emit(health, hunger, thirst, wood, berries, water)
