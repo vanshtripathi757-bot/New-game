@@ -1,38 +1,45 @@
 # 3D Survival Game
 
-An Android-first 3D survival prototype built with Godot 4.
+An Android-first Godot 4 survival-game prototype.
 
-## Implemented gameplay systems
+## Current playable loop
 
-- Procedurally placed low-poly forest, rocks and collectible resources.
-- Third-person camera attached to the player.
-- Touchscreen virtual joystick and sprint button.
-- Keyboard movement fallback for desktop testing.
-- Health, hunger and thirst survival stats.
-- Automatic pickup of wood, stone, berries and water.
-- EAT and DRINK buttons consume supplies to restore hunger and thirst.
-- Crafting: spend 5 wood and 3 stone to place a campfire near the player.
-- Day/night cycle with changing sky color, ambient light and sun intensity.
-- Movement-state signal (idle, walk, sprint) prepared for the future Mixamo animation controller.
-- Local save/load for player stats, inventory, position and day-cycle time.
+1. Explore a procedurally generated forest clearing.
+2. Move with the on-screen virtual joystick; hold SPRINT to move faster.
+3. Walk close to glowing pickups to collect wood, stone, berries and water.
+4. Use EAT and DRINK to manage hunger and thirst.
+5. Gather 5 wood and 3 stone, then craft a campfire.
+6. Keep supplies available: hunger or thirst reaching zero causes health loss.
+7. If health reaches zero, the game-over screen appears and PLAY AGAIN restarts the run.
+
+## Included systems
+
+- Third-person player controller with a temporary capsule placeholder.
+- Portrait-oriented 720x1280 viewport and touch controls.
+- Procedural low-poly forest, trees, rocks and collectible resources.
+- Health, hunger, thirst and resource inventory.
+- Campfire crafting with resource requirements and feedback.
+- Day/night lighting and in-game clock.
+- Save/load for player stats, inventory, position and day-cycle time.
+- Game-over and replay flow.
+- Movement-state signal (idle, walk, sprint) prepared for Mixamo animation integration.
 
 ## Controls
 
-- Mobile: drag the virtual joystick to move; hold SPRINT to move faster.
-- Desktop: use arrow keys / UI direction actions.
-- Walk near glowing pickups to collect them.
-- Gather 5 wood and 3 stone, then press CRAFT FIRE.
+- Mobile: drag the virtual joystick to move.
+- Hold SPRINT to move faster.
+- EAT and DRINK consume collected supplies.
+- CRAFT FIRE spends 5 wood and 3 stone.
+- SAVE GAME / LOAD GAME store and restore the player state.
 
 ## Character integration
 
-The current capsule is a temporary placeholder. The project is prepared to receive a Mixamo FBX character and animation clips later. The player script emits movement_state_changed with idle, walk, and sprint states so an AnimationTree can be connected when the character files are available.
+The capsule is temporary. A Mixamo FBX character and animation clips can replace it later. The player script emits movement_state_changed with idle, walk and sprint states for an AnimationTree/controller to use.
 
 ## Verification status
 
-This is a developing prototype, not a finished game. The scripts and scenes have not yet been run in the Godot editor/runtime in this workflow. Runtime parsing, touch layout, gameplay balancing, FBX import and Android export still need verification on the target Godot version/device.
+The project files have been updated in GitHub, but this environment does not have the Godot runtime installed. Therefore the project has **not yet been run or verified** in Godot. Open it in the Godot 4 editor, import the project, and run the main scene to check parsing, UI placement, touch behavior and physics. Android export also remains to be configured and tested.
 
 ## Mobile performance direction
 
-- Keep environment meshes and materials simple until final art assets are added.
-- Prefer baked/static lighting where possible and keep real-time shadow usage limited on lower-end devices.
-- Use optimized GLB props and modest texture sizes for final assets.
+The project uses the Compatibility renderer and simple procedural meshes as a low-end mobile starting point. Final performance depends on the imported character, textures, device settings and runtime testing.
