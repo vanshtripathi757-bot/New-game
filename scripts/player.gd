@@ -2,6 +2,7 @@ extends CharacterBody3D
 signal stats_changed(health: float, hunger: float, thirst: float, wood: int, stone: int, berries: int, water: int)
 signal movement_state_changed(state: String)
 signal campfire_requested
+signal game_over
 @export var move_speed: float = 4.8
 @export var sprint_speed: float = 7.0
 @export var gravity: float = 18.0
@@ -18,6 +19,7 @@ var water: int = 0
 var _survival_tick: float = 0.0
 var _joystick: Node
 var _movement_state: String = "idle"
+var _is_dead: bool = false
 
 func _ready() -> void:
 	health = max_health
@@ -26,6 +28,8 @@ func _ready() -> void:
 	_emit_stats()
 
 func _physics_process(delta: float) -> void:
+	if _is_dead:
+		return
 	if not is_instance_valid(_joystick):
 		_joystick = get_tree().get_first_node_in_group("mobile_joystick")
 	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -59,6 +63,10 @@ func _update_survival() -> void:
 	if hunger <= 0.0 or thirst <= 0.0:
 		health = maxf(0.0, health - 1.0)
 	_emit_stats()
+	if health <= 0.0 and not _is_dead:
+		_is_dead = true
+		velocity = Vector3.ZERO
+		game_over.emit()
 
 func collect_resource(resource_type: String, amount: int = 1) -> void:
 	match resource_type:
