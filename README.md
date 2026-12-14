@@ -9,8 +9,8 @@ An Android-first 3D survival prototype built with Godot 4.
 - Touchscreen virtual joystick and sprint button.
 - Keyboard movement fallback for desktop testing.
 - Basic survival needs: health, hunger and thirst.
-- Automatic pickup of wood and berries.
-- Player methods for consuming berries and restoring thirst; dedicated UI actions are planned next.
+- Automatic pickup of wood, berries and water.
+- EAT and DRINK buttons consume collected supplies to restore hunger and thirst.
 
 ## Controls
 
