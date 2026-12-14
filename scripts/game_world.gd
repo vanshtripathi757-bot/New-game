@@ -15,8 +15,8 @@ func _ready() -> void:
 	_create_hud()
 	if not InputMap.has_action("sprint"):
 		InputMap.add_action("sprint")
-	player.stats_changed.connect(_on_stats_changed)
-	_on_stats_changed(player.health, player.hunger, player.thirst, player.wood, player.berries, player.water)
+	player.connect("stats_changed", _on_stats_changed)
+	_on_stats_changed(player.get("health"), player.get("hunger"), player.get("thirst"), player.get("wood"), player.get("berries"), player.get("water"))
 
 
 func _create_environment() -> void:
@@ -219,7 +219,7 @@ func _create_hud() -> void:
 	eat_button.custom_minimum_size = Vector2(86.0, 58.0)
 	eat_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	eat_button.position = Vector2(-340.0, -92.0)
-	eat_button.pressed.connect(player.eat_berry)
+	eat_button.pressed.connect(Callable(player, "eat_berry"))
 	canvas.add_child(eat_button)
 
 	var drink_button := Button.new()
@@ -227,7 +227,7 @@ func _create_hud() -> void:
 	drink_button.custom_minimum_size = Vector2(86.0, 58.0)
 	drink_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	drink_button.position = Vector2(-238.0, -92.0)
-	drink_button.pressed.connect(player.drink_water)
+	drink_button.pressed.connect(Callable(player, "drink_water"))
 	canvas.add_child(drink_button)
 
 	var sprint_button := Button.new()
