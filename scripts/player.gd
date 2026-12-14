@@ -20,6 +20,7 @@ var berries: int = 0
 var water: int = 0
 var _survival_tick: float = 0.0
 var _joystick: Node
+var camera_pivot: Node3D
 var _movement_state: String = "idle"
 var _is_dead: bool = false
 
@@ -36,11 +37,19 @@ func _physics_process(delta: float) -> void:
 		_joystick = get_tree().get_first_node_in_group("mobile_joystick")
 	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if is_instance_valid(_joystick):
-		input_dir = _joystick.get("output")
+		input_dir = Vector2(_joystick.get("output"))
 	var direction := Vector3(input_dir.x, 0.0, input_dir.y)
+	if is_instance_valid(camera_pivot):
+		var camera_right := camera_pivot.global_basis.x
+		var camera_forward := -camera_pivot.global_basis.z
+		camera_right.y = 0.0
+		camera_forward.y = 0.0
+		camera_right = camera_right.normalized()
+		camera_forward = camera_forward.normalized()
+		direction = camera_right * input_dir.x + camera_forward * -input_dir.y
 	if direction.length_squared() > 0.001:
 		direction = direction.normalized()
-		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
 	var sprinting := Input.is_action_pressed("sprint") and hunger > 5.0 and thirst > 5.0 and direction.length_squared() > 0.001
 	var current_speed := sprint_speed if sprinting else move_speed
 	velocity.x = direction.x * current_speed
