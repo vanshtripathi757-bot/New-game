@@ -10,5 +10,5 @@ func _on_body_entered(body: Node3D) -> void:
 	if _collected or not body.has_method("collect_resource"):
 		return
 	_collected = true
-	body.collect_resource(resource_type, amount)
+	body.call("collect_resource", resource_type, amount)
 	queue_free()
