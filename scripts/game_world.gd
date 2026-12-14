@@ -202,6 +202,7 @@ func _create_hud() -> void:
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18.0, 18.0)
 	panel.custom_minimum_size = Vector2(275.0, 190.0)
+	panel.size = Vector2(275.0, 190.0)
 	canvas.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
@@ -236,6 +237,7 @@ func _create_hud() -> void:
 	var eat_button := Button.new()
 	eat_button.text = "EAT"
 	eat_button.custom_minimum_size = Vector2(108.0, 54.0)
+	eat_button.size = Vector2(108.0, 54.0)
 	eat_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	eat_button.position = Vector2(-128.0, -108.0)
 	eat_button.pressed.connect(Callable(player, "eat_berry"))
@@ -243,6 +245,7 @@ func _create_hud() -> void:
 	var drink_button := Button.new()
 	drink_button.text = "DRINK"
 	drink_button.custom_minimum_size = Vector2(108.0, 54.0)
+	drink_button.size = Vector2(108.0, 54.0)
 	drink_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	drink_button.position = Vector2(-128.0, -172.0)
 	drink_button.pressed.connect(Callable(player, "drink_water"))
@@ -250,6 +253,7 @@ func _create_hud() -> void:
 	var craft_button := Button.new()
 	craft_button.text = "CRAFT FIRE"
 	craft_button.custom_minimum_size = Vector2(108.0, 54.0)
+	craft_button.size = Vector2(108.0, 54.0)
 	craft_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	craft_button.position = Vector2(-128.0, -236.0)
 	craft_button.pressed.connect(Callable(player, "craft_campfire"))
@@ -257,6 +261,7 @@ func _create_hud() -> void:
 	var sprint_button := Button.new()
 	sprint_button.text = "SPRINT"
 	sprint_button.custom_minimum_size = Vector2(108.0, 54.0)
+	sprint_button.size = Vector2(108.0, 54.0)
 	sprint_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	sprint_button.position = Vector2(-128.0, -300.0)
 	sprint_button.button_down.connect(_on_sprint_down)
