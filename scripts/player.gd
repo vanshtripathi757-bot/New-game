@@ -62,10 +62,14 @@ func _update_survival() -> void:
 
 func collect_resource(resource_type: String, amount: int = 1) -> void:
 	match resource_type:
-		"wood": wood += amount
-		"stone": stone += amount
-		"berry": berries += amount
-		"water": water += amount
+		"wood":
+			wood += amount
+		"stone":
+			stone += amount
+		"berry":
+			berries += amount
+		"water":
+			water += amount
 	_emit_stats()
 
 func eat_berry() -> void:
