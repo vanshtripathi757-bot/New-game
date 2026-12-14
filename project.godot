@@ -1,0 +1,21 @@
+; Engine configuration file.
+; 3D Survival Game starter project.
+
+config_version=5
+
+[application]
+
+config/name="3D Survival Game"
+run/main_scene="res://scenes/main.tscn"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/handheld/orientation=1
