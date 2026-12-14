@@ -2,6 +2,7 @@ extends CharacterBody3D
 signal stats_changed(health: float, hunger: float, thirst: float, wood: int, stone: int, berries: int, water: int)
 signal movement_state_changed(state: String)
 signal campfire_requested
+signal crafting_feedback(message: String)
 signal game_over
 @export var move_speed: float = 4.8
 @export var sprint_speed: float = 7.0
@@ -96,6 +97,7 @@ func drink_water() -> void:
 
 func craft_campfire() -> void:
 	if wood < 5 or stone < 3:
+		crafting_feedback.emit("Need 5 wood and 3 stone to craft a campfire.")
 		return
 	wood -= 5
 	stone -= 3
