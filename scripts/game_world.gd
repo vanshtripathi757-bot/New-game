@@ -251,6 +251,6 @@ func _on_sprint_up() -> void:
 func _on_stats_changed(health: float, hunger: float, thirst: float, wood: int, berries: int, water: int) -> void:
 	if not is_instance_valid(_status_label):
 		return
-	_status_label.text = "HEALTH  %d   HUNGER  %d\nTHIRST  %d     WOOD  %d\nBERRIES  %d" % [
-		roundi(health), roundi(hunger), roundi(thirst), wood, berries
+	_status_label.text = "HEALTH  %d   HUNGER  %d\nTHIRST  %d     WOOD  %d\nBERRIES  %d   WATER  %d" % [
+		roundi(health), roundi(hunger), roundi(thirst), wood, berries, water
 	]
