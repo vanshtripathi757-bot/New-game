@@ -20,6 +20,7 @@ func _ready() -> void:
 		InputMap.add_action("sprint")
 	player.stats_changed.connect(_on_stats_changed)
 	player.campfire_requested.connect(_create_campfire_near_player)
+	player.crafting_feedback.connect(_show_crafting_feedback)
 	player.game_over.connect(_show_game_over)
 	_on_stats_changed(player.health, player.hunger, player.thirst, player.wood, player.stone, player.berries, player.water)
 
@@ -389,3 +390,7 @@ func _show_game_over() -> void:
 
 func _restart_game() -> void:
 	get_tree().reload_current_scene()
+
+func _show_crafting_feedback(message: String) -> void:
+	if is_instance_valid(_hint_label):
+		_hint_label.text = message
