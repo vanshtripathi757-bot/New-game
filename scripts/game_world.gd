@@ -198,7 +198,7 @@ func _create_hud() -> void:
 	add_child(canvas)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18.0, 18.0)
-	panel.custom_minimum_size = Vector2(275.0, 132.0)
+	panel.custom_minimum_size = Vector2(275.0, 190.0)
 	canvas.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
@@ -213,6 +213,16 @@ func _create_hud() -> void:
 	_hint_label.text = "Gather resources | Craft: 5 wood + 3 stone"
 	_hint_label.add_theme_font_size_override("font_size", 12)
 	column.add_child(_hint_label)
+	var save_button := Button.new()
+	save_button.text = "SAVE GAME"
+	save_button.custom_minimum_size = Vector2(110.0, 36.0)
+	save_button.pressed.connect(_save_game)
+	column.add_child(save_button)
+	var load_button := Button.new()
+	load_button.text = "LOAD GAME"
+	load_button.custom_minimum_size = Vector2(110.0, 36.0)
+	load_button.pressed.connect(_load_game)
+	column.add_child(load_button)
 	var joystick := Control.new()
 	joystick.name = "VirtualJoystick"
 	joystick.set_script(JOYSTICK_SCRIPT)
@@ -302,3 +312,38 @@ func _on_stats_changed(health: float, hunger: float, thirst: float, wood: int, s
 	if not is_instance_valid(_status_label):
 		return
 	_status_label.text = "HP %d  FOOD %d  WATER %d\nWOOD %d  STONE %d\nBERRIES %d  BOTTLES %d" % [roundi(health), roundi(hunger), roundi(thirst), wood, stone, berries, water]
+
+func _save_game() -> void:
+	var save_data := ConfigFile.new()
+	save_data.set_value("player", "health", player.health)
+	save_data.set_value("player", "hunger", player.hunger)
+	save_data.set_value("player", "thirst", player.thirst)
+	save_data.set_value("player", "wood", player.wood)
+	save_data.set_value("player", "stone", player.stone)
+	save_data.set_value("player", "berries", player.berries)
+	save_data.set_value("player", "water", player.water)
+	save_data.set_value("player", "position", player.global_position)
+	save_data.set_value("world", "day_time", _day_time)
+	var result := save_data.save("user://survival_save.cfg")
+	if is_instance_valid(_hint_label):
+		_hint_label.text = "Game saved." if result == OK else "Save failed."
+
+func _load_game() -> void:
+	var save_data := ConfigFile.new()
+	var result := save_data.load("user://survival_save.cfg")
+	if result != OK:
+		if is_instance_valid(_hint_label):
+			_hint_label.text = "No save found yet."
+		return
+	player.health = float(save_data.get_value("player", "health", player.health))
+	player.hunger = float(save_data.get_value("player", "hunger", player.hunger))
+	player.thirst = float(save_data.get_value("player", "thirst", player.thirst))
+	player.wood = int(save_data.get_value("player", "wood", player.wood))
+	player.stone = int(save_data.get_value("player", "stone", player.stone))
+	player.berries = int(save_data.get_value("player", "berries", player.berries))
+	player.water = int(save_data.get_value("player", "water", player.water))
+	player.global_position = save_data.get_value("player", "position", player.global_position)
+	_day_time = float(save_data.get_value("world", "day_time", _day_time))
+	player.call("_emit_stats")
+	if is_instance_valid(_hint_label):
+		_hint_label.text = "Saved game loaded."
