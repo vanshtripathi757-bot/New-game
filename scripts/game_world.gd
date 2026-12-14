@@ -365,6 +365,7 @@ func _show_game_over() -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.position = Vector2(-180.0, -110.0)
 	panel.custom_minimum_size = Vector2(360.0, 220.0)
+	panel.size = Vector2(360.0, 220.0)
 	overlay.add_child(panel)
 	var content := VBoxContainer.new()
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
