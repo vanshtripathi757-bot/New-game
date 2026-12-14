@@ -24,10 +24,9 @@ mesh = SubResource("CapsuleMesh_player")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 shape = SubResource("CapsuleShape3D_player")
 
-[node name="CameraPivot" type="Node3D" parent="Player"]
-position = Vector3(0, 0.55, 0)
+[node name="CameraPivot" type="Node3D" parent="."]
+position = Vector3(0, 1.45, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
 position = Vector3(0, 7.0, 10.0)
-rotation_degrees = Vector3(-30.0, 0.0, 0.0)
 current = true
