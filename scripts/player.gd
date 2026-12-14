@@ -1,4 +1,5 @@
 extends CharacterBody3D
+class_name SurvivalPlayer
 signal stats_changed(health: float, hunger: float, thirst: float, wood: int, stone: int, berries: int, water: int)
 signal movement_state_changed(state: String)
 signal campfire_requested
