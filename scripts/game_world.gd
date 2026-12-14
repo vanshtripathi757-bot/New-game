@@ -1,7 +1,7 @@
 extends Node3D
 const PICKUP_SCRIPT := preload("res://scripts/resource_pickup.gd")
 const JOYSTICK_SCRIPT := preload("res://scripts/mobile_joystick.gd")
-@onready var player: CharacterBody3D = $Player
+@onready var player: SurvivalPlayer = $Player
 var _status_label: Label
 var _hint_label: Label
 var _environment: Environment
