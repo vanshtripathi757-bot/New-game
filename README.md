@@ -1,44 +1,36 @@
 # 3D Survival Game
 
-An Android-first 3D survival game prototype built with **Godot 4**. The project is being developed in small, reviewable GitHub commits.
+An Android-first 3D survival prototype built with Godot 4.
 
-## Current status
+## Current gameplay slice
 
-- [x] Initial Godot project structure
-- [x] Basic 3D test scene
-- [x] Player movement prototype
-- [ ] Mobile touch controls
-- [ ] Terrain3D integration
-- [ ] Survival systems (health, stamina, hunger, thirst)
-- [ ] Inventory and crafting
-- [ ] World streaming and save system
-- [ ] Android performance pass
+- Procedurally placed low-poly forest trees, rocks and collectible resources.
+- Third-person follow camera.
+- Touchscreen virtual joystick and sprint button.
+- Keyboard movement fallback for desktop testing.
+- Basic survival needs: health, hunger and thirst.
+- Automatic pickup of wood and berries.
+- Player methods for consuming berries and restoring thirst; dedicated UI actions are planned next.
 
-## Open the project
+## Controls
 
-Open this repository folder in Godot 4.x and run the project. The current scene is a lightweight placeholder environment, not the final world or final graphics.
+- Mobile: drag the virtual joystick to move; hold SPRINT to move faster.
+- Desktop: use arrow keys / UI direction actions.
+- Walk near glowing pickups to collect them.
 
-## Terrain3D
+## Verification status
 
-Terrain3D is a native C++ GDExtension for Godot 4. It must be installed with a binary build compatible with the exact Godot version and target platform. The integration guide is in [docs/TERRAIN3D_SETUP.md](docs/TERRAIN3D_SETUP.md).
+This is the first gameplay slice, not a finished game. It uses generated primitive meshes as placeholders. The project has not yet been opened in a Godot runtime in this workflow, so runtime parsing, touch behavior, and Android export still need verification on the target Godot version/device.
 
-Do not assume that copying the extension descriptor alone installs the plugin; the matching native library and addon files are also required.
+## Planned next milestones
 
-## Project structure
+1. Add a proper character model and animation controller.
+2. Add water sources, eating UI, crafting and inventory.
+3. Add day/night cycle, weather and wildlife.
+4. Add save/load and world progression.
+5. Replace placeholder meshes with optimized Blender GLB assets.
+6. Run Godot headless checks and Android device performance tests.
 
-```
-project.godot
-scenes/
-  main.tscn
-scripts/
-  player.gd
-docs/
-  TERRAIN3D_SETUP.md
-```
+## Blender assets
 
-## Development principles
-
-- Android-first controls and performance.
-- Modular gameplay systems.
-- Placeholder assets until final art is ready.
-- Keep each feature independently testable.
+Export static props as GLB/glTF without a rig. Animated characters need a skeleton/armature and animation clips (or another animation approach). Keep imported assets lightweight and test materials and scale in Godot.
