@@ -1,6 +1,6 @@
 extends Area3D
 
-@export_enum("wood", "berry") var resource_type: String = "wood"
+@export_enum("wood", "berry", "water") var resource_type: String = "wood"
 @export var amount: int = 1
 var _collected: bool = false
 
