@@ -14,6 +14,7 @@ An Android-first 3D survival prototype built with Godot 4.
 - Crafting: spend 5 wood and 3 stone to place a campfire near the player.
 - Day/night cycle with changing sky color, ambient light and sun intensity.
 - Movement-state signal (idle, walk, sprint) prepared for the future Mixamo animation controller.
+- Local save/load for player stats, inventory, position and day-cycle time.
 
 ## Controls
 
