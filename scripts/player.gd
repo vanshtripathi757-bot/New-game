@@ -1,24 +1,87 @@
 extends CharacterBody3D
+signal stats_changed(health: float, hunger: float, thirst: float, wood: int, berries: int)
 
-## Temporary keyboard movement controller for the first desktop test.
-## Mobile joystick and touch look controls will be added as a separate feature.
-
-@export var move_speed: float = 5.0
+@export var move_speed: float = 4.8
+@export var sprint_speed: float = 7.0
 @export var gravity: float = 18.0
+@export var max_health: float = 100.0
+@export var max_hunger: float = 100.0
+@export var max_thirst: float = 100.0
+
+var health: float = 100.0
+var hunger: float = 100.0
+var thirst: float = 100.0
+var wood: int = 0
+var berries: int = 0
+var _survival_tick: float = 0.0
+var _joystick: Node
+
+
+func _ready() -> void:
+	health = max_health
+	hunger = max_hunger
+	thirst = max_thirst
+	_emit_stats()
+
 
 func _physics_process(delta: float) -> void:
-    var input_dir := Vector2.ZERO
-    input_dir.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
-    input_dir.y = Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
-    input_dir = input_dir.normalized()
+	if not is_instance_valid(_joystick):
+		_joystick = get_tree().get_first_node_in_group("mobile_joystick")
 
-    var direction := Vector3(input_dir.x, 0.0, input_dir.y)
-    velocity.x = direction.x * move_speed
-    velocity.z = direction.z * move_speed
+	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if is_instance_valid(_joystick):
+		input_dir = _joystick.output
 
-    if not is_on_floor():
-        velocity.y -= gravity * delta
-    else:
-        velocity.y = 0.0
+	var direction := Vector3(input_dir.x, 0.0, input_dir.y)
+	if direction.length_squared() > 0.001:
+		direction = direction.normalized()
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
 
-    move_and_slide()
+	var current_speed := sprint_speed if Input.is_action_pressed("sprint") and hunger > 5.0 and thirst > 5.0 else move_speed
+	velocity.x = direction.x * current_speed
+	velocity.z = direction.z * current_speed
+
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		velocity.y = 0.0
+
+	move_and_slide()
+	_survival_tick += delta
+	if _survival_tick >= 1.0:
+		_survival_tick = 0.0
+		_update_survival()
+
+
+func _update_survival() -> void:
+	hunger = maxf(0.0, hunger - 0.12)
+	thirst = maxf(0.0, thirst - 0.20)
+	if hunger <= 0.0 or thirst <= 0.0:
+		health = maxf(0.0, health - 1.0)
+	_emit_stats()
+
+
+func collect_resource(resource_type: String, amount: int = 1) -> void:
+	match resource_type:
+		"wood":
+			wood += amount
+		"berry":
+			berries += amount
+	_emit_stats()
+
+
+func eat_berry() -> void:
+	if berries <= 0:
+		return
+	berries -= 1
+	hunger = minf(max_hunger, hunger + 18.0)
+	_emit_stats()
+
+
+func drink_water() -> void:
+	thirst = minf(max_thirst, thirst + 25.0)
+	_emit_stats()
+
+
+func _emit_stats() -> void:
+	stats_changed.emit(health, hunger, thirst, wood, berries)
