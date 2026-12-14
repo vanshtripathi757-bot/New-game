@@ -2,6 +2,7 @@ extends Node3D
 const PICKUP_SCRIPT := preload("res://scripts/resource_pickup.gd")
 const JOYSTICK_SCRIPT := preload("res://scripts/mobile_joystick.gd")
 @onready var player: SurvivalPlayer = $Player
+@onready var camera_pivot: Node3D = $CameraPivot
 var _status_label: Label
 var _hint_label: Label
 var _environment: Environment
@@ -14,7 +15,11 @@ var _game_over_layer: CanvasLayer
 func _ready() -> void:
 	_create_environment()
 	_create_ground()
+	_create_boundaries()
 	_create_forest()
+	player.camera_pivot = camera_pivot
+	camera_pivot.global_position = player.global_position + Vector3(0.0, 1.45, 0.0)
+	camera_pivot.rotation.x = deg_to_rad(-30.0)
 	_create_hud()
 	if not InputMap.has_action("sprint"):
 		InputMap.add_action("sprint")
@@ -25,6 +30,8 @@ func _ready() -> void:
 	_on_stats_changed(player.health, player.hunger, player.thirst, player.wood, player.stone, player.berries, player.water)
 
 func _process(delta: float) -> void:
+	if is_instance_valid(camera_pivot) and is_instance_valid(player):
+		camera_pivot.global_position = player.global_position + Vector3(0.0, 1.45, 0.0)
 	_day_time = fposmod(_day_time + delta / 240.0, 1.0)
 	var sun_angle := _day_time * TAU - PI * 0.5
 	if is_instance_valid(_sun):
@@ -48,6 +55,11 @@ func _create_environment() -> void:
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_environment.ambient_light_color = Color(0.62, 0.72, 0.68)
 	_environment.ambient_light_energy = 0.8
+	_environment.fog_enabled = true
+	_environment.fog_light_color = Color(0.48, 0.61, 0.58)
+	_environment.fog_density = 0.006
+	_environment.fog_depth_begin = 18.0
+	_environment.fog_depth_end = 95.0
 	world_environment.environment = _environment
 	add_child(world_environment)
 	_sun = DirectionalLight3D.new()
@@ -76,6 +88,23 @@ func _create_ground() -> void:
 	shape.size = Vector3(100.0, 1.0, 100.0)
 	collision.shape = shape
 	ground.add_child(collision)
+
+func _create_boundaries() -> void:
+	var wall_specs := [
+		[Vector3(-49.5, 4.5, 0.0), Vector3(1.0, 10.0, 100.0)],
+		[Vector3(49.5, 4.5, 0.0), Vector3(1.0, 10.0, 100.0)],
+		[Vector3(0.0, 4.5, -49.5), Vector3(100.0, 10.0, 1.0)],
+		[Vector3(0.0, 4.5, 49.5), Vector3(100.0, 10.0, 1.0)]
+	]
+	for spec in wall_specs:
+		var wall := StaticBody3D.new()
+		wall.position = spec[0]
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = spec[1]
+		collision.shape = shape
+		wall.add_child(collision)
+		add_child(wall)
 
 func _create_forest() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -124,17 +153,25 @@ func _create_tree(world_position: Vector3, scale_factor: float) -> void:
 	trunk.material_override = bark
 	trunk.position.y = 1.6
 	tree.add_child(trunk)
-	var leaves := MeshInstance3D.new()
-	var leaf_mesh := SphereMesh.new()
-	leaf_mesh.radius = 1.45
-	leaf_mesh.height = 2.8
-	leaves.mesh = leaf_mesh
-	var foliage := StandardMaterial3D.new()
-	foliage.albedo_color = Color(0.12, 0.28, 0.17)
-	foliage.roughness = 1.0
-	leaves.material_override = foliage
-	leaves.position.y = 3.5
-	tree.add_child(leaves)
+	var foliage_colors := [
+		Color(0.10, 0.25, 0.15),
+		Color(0.14, 0.32, 0.18),
+		Color(0.18, 0.36, 0.20)
+	]
+	for layer in range(3):
+		var leaves := MeshInstance3D.new()
+		var leaf_mesh := CylinderMesh.new()
+		leaf_mesh.top_radius = 0.0
+		leaf_mesh.bottom_radius = 1.55 - float(layer) * 0.30
+		leaf_mesh.height = 1.75
+		leaves.mesh = leaf_mesh
+		var foliage := StandardMaterial3D.new()
+		foliage.albedo_color = foliage_colors[layer]
+		foliage.roughness = 0.92
+		leaves.material_override = foliage
+		leaves.position.y = 2.55 + float(layer) * 0.82
+		leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		tree.add_child(leaves)
 	var collision := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
 	shape.radius = 0.38
@@ -227,6 +264,18 @@ func _create_hud() -> void:
 	load_button.custom_minimum_size = Vector2(110.0, 36.0)
 	load_button.pressed.connect(_load_game)
 	column.add_child(load_button)
+	var look_area := Control.new()
+	look_area.name = "CameraLookArea"
+	look_area.set_script(load("res://scripts/camera_look_area.gd"))
+	look_area.anchor_left = 0.5
+	look_area.anchor_right = 1.0
+	look_area.anchor_top = 0.0
+	look_area.anchor_bottom = 1.0
+	look_area.offset_bottom = -320.0
+	look_area.mouse_filter = Control.MOUSE_FILTER_STOP
+	look_area.z_index = 1
+	look_area.set("camera_pivot", camera_pivot)
+	canvas.add_child(look_area)
 	var joystick := Control.new()
 	joystick.name = "VirtualJoystick"
 	joystick.set_script(JOYSTICK_SCRIPT)
