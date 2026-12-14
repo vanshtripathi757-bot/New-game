@@ -9,6 +9,7 @@ var _sun: DirectionalLight3D
 var _clock_label: Label
 var _day_time: float = 0.28
 var _campfire_count: int = 0
+var _game_over_layer: CanvasLayer
 
 func _ready() -> void:
 	_create_environment()
@@ -19,6 +20,7 @@ func _ready() -> void:
 		InputMap.add_action("sprint")
 	player.stats_changed.connect(_on_stats_changed)
 	player.campfire_requested.connect(_create_campfire_near_player)
+	player.game_over.connect(_show_game_over)
 	_on_stats_changed(player.health, player.hunger, player.thirst, player.wood, player.stone, player.berries, player.water)
 
 func _process(delta: float) -> void:
@@ -300,7 +302,7 @@ func _create_campfire_near_player() -> void:
 	fire_light.omni_range = 9.0
 	fire_root.add_child(fire_light)
 	if is_instance_valid(_hint_label):
-		_hint_label.text = "Campfire crafted! 5 wood + 3 stone used."
+		_hint_label.text = "Objective complete: Campfire built. Keep surviving!"
 
 func _on_sprint_down() -> void:
 	Input.action_press("sprint")
@@ -347,3 +349,42 @@ func _load_game() -> void:
 	player.call("_emit_stats")
 	if is_instance_valid(_hint_label):
 		_hint_label.text = "Saved game loaded."
+
+func _show_game_over() -> void:
+	if is_instance_valid(_game_over_layer):
+		return
+	_game_over_layer = CanvasLayer.new()
+	_game_over_layer.layer = 10
+	add_child(_game_over_layer)
+	var overlay := ColorRect.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.color = Color(0.015, 0.025, 0.035, 0.88)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_game_over_layer.add_child(overlay)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-180.0, -110.0)
+	panel.custom_minimum_size = Vector2(360.0, 220.0)
+	overlay.add_child(panel)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 14)
+	panel.add_child(content)
+	var title := Label.new()
+	title.text = "SURVIVAL ENDED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	content.add_child(title)
+	var message := Label.new()
+	message.text = "Your supplies ran out. Try another run."
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(message)
+	var restart_button := Button.new()
+	restart_button.text = "PLAY AGAIN"
+	restart_button.custom_minimum_size = Vector2(180.0, 52.0)
+	restart_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	restart_button.pressed.connect(_restart_game)
+	content.add_child(restart_button)
+
+func _restart_game() -> void:
+	get_tree().reload_current_scene()
