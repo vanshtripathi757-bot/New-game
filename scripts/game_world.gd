@@ -202,7 +202,7 @@ func _create_hud() -> void:
 	column.add_child(_status_label)
 
 	_hint_label = Label.new()
-	_hint_label.text = "Collect glowing items: wood and berries"
+	_hint_label.text = "Collect glowing wood, berries and water"
 	_hint_label.add_theme_font_size_override("font_size", 12)
 	column.add_child(_hint_label)
 
