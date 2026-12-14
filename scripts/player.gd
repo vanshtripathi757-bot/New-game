@@ -1,22 +1,23 @@
 extends CharacterBody3D
-signal stats_changed(health: float, hunger: float, thirst: float, wood: int, berries: int, water: int)
-
+signal stats_changed(health: float, hunger: float, thirst: float, wood: int, stone: int, berries: int, water: int)
+signal movement_state_changed(state: String)
+signal campfire_requested
 @export var move_speed: float = 4.8
 @export var sprint_speed: float = 7.0
 @export var gravity: float = 18.0
 @export var max_health: float = 100.0
 @export var max_hunger: float = 100.0
 @export var max_thirst: float = 100.0
-
 var health: float = 100.0
 var hunger: float = 100.0
 var thirst: float = 100.0
 var wood: int = 0
+var stone: int = 0
 var berries: int = 0
 var water: int = 0
 var _survival_tick: float = 0.0
 var _joystick: Node
-
+var _movement_state: String = "idle"
 
 func _ready() -> void:
 	health = max_health
@@ -24,35 +25,33 @@ func _ready() -> void:
 	thirst = max_thirst
 	_emit_stats()
 
-
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_joystick):
 		_joystick = get_tree().get_first_node_in_group("mobile_joystick")
-
 	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if is_instance_valid(_joystick):
 		input_dir = _joystick.get("output")
-
 	var direction := Vector3(input_dir.x, 0.0, input_dir.y)
 	if direction.length_squared() > 0.001:
 		direction = direction.normalized()
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
-
-	var current_speed := sprint_speed if Input.is_action_pressed("sprint") and hunger > 5.0 and thirst > 5.0 else move_speed
+	var sprinting := Input.is_action_pressed("sprint") and hunger > 5.0 and thirst > 5.0 and direction.length_squared() > 0.001
+	var current_speed := sprint_speed if sprinting else move_speed
 	velocity.x = direction.x * current_speed
 	velocity.z = direction.z * current_speed
-
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
 		velocity.y = 0.0
-
 	move_and_slide()
+	var next_state := "sprint" if sprinting else ("walk" if direction.length_squared() > 0.001 else "idle")
+	if next_state != _movement_state:
+		_movement_state = next_state
+		movement_state_changed.emit(_movement_state)
 	_survival_tick += delta
 	if _survival_tick >= 1.0:
 		_survival_tick = 0.0
 		_update_survival()
-
 
 func _update_survival() -> void:
 	hunger = maxf(0.0, hunger - 0.12)
@@ -61,17 +60,13 @@ func _update_survival() -> void:
 		health = maxf(0.0, health - 1.0)
 	_emit_stats()
 
-
 func collect_resource(resource_type: String, amount: int = 1) -> void:
 	match resource_type:
-		"wood":
-			wood += amount
-		"berry":
-			berries += amount
-		"water":
-			water += amount
+		"wood": wood += amount
+		"stone": stone += amount
+		"berry": berries += amount
+		"water": water += amount
 	_emit_stats()
-
 
 func eat_berry() -> void:
 	if berries <= 0:
@@ -80,7 +75,6 @@ func eat_berry() -> void:
 	hunger = minf(max_hunger, hunger + 18.0)
 	_emit_stats()
 
-
 func drink_water() -> void:
 	if water <= 0:
 		return
@@ -88,6 +82,13 @@ func drink_water() -> void:
 	thirst = minf(max_thirst, thirst + 30.0)
 	_emit_stats()
 
+func craft_campfire() -> void:
+	if wood < 5 or stone < 3:
+		return
+	wood -= 5
+	stone -= 3
+	_emit_stats()
+	campfire_requested.emit()
 
 func _emit_stats() -> void:
-	stats_changed.emit(health, hunger, thirst, wood, berries, water)
+	stats_changed.emit(health, hunger, thirst, wood, stone, berries, water)
