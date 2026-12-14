@@ -13,8 +13,10 @@ func _ready() -> void:
 	_create_ground()
 	_create_forest()
 	_create_hud()
+	if not InputMap.has_action("sprint"):
+		InputMap.add_action("sprint")
 	player.stats_changed.connect(_on_stats_changed)
-	_on_stats_changed(player.health, player.hunger, player.thirst, player.wood, player.berries)
+	_on_stats_changed(player.health, player.hunger, player.thirst, player.wood, player.berries, player.water)
 
 
 func _create_environment() -> void:
@@ -83,6 +85,13 @@ func _create_forest() -> void:
 		if Vector2(x, z).length() < 6.0:
 			continue
 		_create_pickup(Vector3(x, 0.0, z), "berry")
+
+	for index in range(7):
+		var x := rng.randf_range(-32.0, 32.0)
+		var z := rng.randf_range(-32.0, 32.0)
+		if Vector2(x, z).length() < 8.0:
+			continue
+		_create_pickup(Vector3(x, 0.0, z), "water")
 
 
 func _create_tree(world_position: Vector3, scale_factor: float) -> void:
@@ -165,7 +174,7 @@ func _create_pickup(world_position: Vector3, kind: String) -> void:
 	sphere.height = 0.55 if kind == "berry" else 0.4
 	visual.mesh = sphere
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.72, 0.16, 0.20) if kind == "berry" else Color(0.70, 0.52, 0.28)
+	material.albedo_color = Color(0.72, 0.16, 0.20) if kind == "berry" else (Color(0.20, 0.72, 0.92) if kind == "water" else Color(0.70, 0.52, 0.28))
 	material.emission_enabled = true
 	material.emission = material.albedo_color
 	material.emission_energy_multiplier = 0.22
@@ -205,6 +214,22 @@ func _create_hud() -> void:
 	joystick.size = Vector2(166.0, 166.0)
 	canvas.add_child(joystick)
 
+	var eat_button := Button.new()
+	eat_button.text = "EAT"
+	eat_button.custom_minimum_size = Vector2(86.0, 58.0)
+	eat_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	eat_button.position = Vector2(-340.0, -92.0)
+	eat_button.pressed.connect(player.eat_berry)
+	canvas.add_child(eat_button)
+
+	var drink_button := Button.new()
+	drink_button.text = "DRINK"
+	drink_button.custom_minimum_size = Vector2(86.0, 58.0)
+	drink_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	drink_button.position = Vector2(-238.0, -92.0)
+	drink_button.pressed.connect(player.drink_water)
+	canvas.add_child(drink_button)
+
 	var sprint_button := Button.new()
 	sprint_button.text = "SPRINT"
 	sprint_button.custom_minimum_size = Vector2(112.0, 58.0)
@@ -223,7 +248,7 @@ func _on_sprint_up() -> void:
 	Input.action_release("sprint")
 
 
-func _on_stats_changed(health: float, hunger: float, thirst: float, wood: int, berries: int) -> void:
+func _on_stats_changed(health: float, hunger: float, thirst: float, wood: int, berries: int, water: int) -> void:
 	if not is_instance_valid(_status_label):
 		return
 	_status_label.text = "HEALTH  %d   HUNGER  %d\nTHIRST  %d     WOOD  %d\nBERRIES  %d" % [
