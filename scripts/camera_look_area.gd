@@ -4,6 +4,7 @@ class_name CameraLookArea
 @export var horizontal_sensitivity: float = 0.008
 @export var vertical_sensitivity: float = 0.006
 var camera_pivot: Node3D
+var camera: Camera3D
 var _active_touch: int = -1
 var _mouse_look_active: bool = false
 
@@ -29,11 +30,12 @@ func _gui_input(event: InputEvent) -> void:
 
 func _rotate_camera(relative_motion: Vector2) -> void:
 	camera_pivot.rotation.y -= relative_motion.x * horizontal_sensitivity
-	camera_pivot.rotation.x = clampf(
-		camera_pivot.rotation.x - relative_motion.y * vertical_sensitivity,
-		deg_to_rad(-52.0),
-		deg_to_rad(-12.0)
-	)
+	if is_instance_valid(camera):
+		camera.rotation.x = clampf(
+			camera.rotation.x - relative_motion.y * vertical_sensitivity,
+			deg_to_rad(-52.0),
+			deg_to_rad(-12.0)
+		)
 
 func _draw() -> void:
 	if size.x > 0.0:
