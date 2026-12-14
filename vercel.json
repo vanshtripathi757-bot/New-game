@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "buildCommand": "bash scripts/export_web.sh",
+  "outputDirectory": "build/web",
+  "cleanUrls": false
+}
