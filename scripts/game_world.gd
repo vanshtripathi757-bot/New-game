@@ -19,7 +19,6 @@ func _ready() -> void:
 	_create_forest()
 	player.camera_pivot = camera_pivot
 	camera_pivot.global_position = player.global_position + Vector3(0.0, 1.45, 0.0)
-	camera_pivot.rotation.x = deg_to_rad(-30.0)
 	_create_hud()
 	if not InputMap.has_action("sprint"):
 		InputMap.add_action("sprint")
@@ -275,6 +274,7 @@ func _create_hud() -> void:
 	look_area.mouse_filter = Control.MOUSE_FILTER_STOP
 	look_area.z_index = 1
 	look_area.set("camera_pivot", camera_pivot)
+	look_area.set("camera", camera_pivot.get_node("Camera3D"))
 	canvas.add_child(look_area)
 	var joystick := Control.new()
 	joystick.name = "VirtualJoystick"
