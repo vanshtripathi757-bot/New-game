@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/room_world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/room_player.gd" id="2_player"]
@@ -6,6 +6,9 @@
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.34
 height = 1.75
+
+[sub_resource type="SphereShape3D" id="SphereShape_proximity"]
+radius = 2.0
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_world")
@@ -25,4 +28,4 @@ current = true
 position = Vector3(0, 0.2, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player/ProximityArea"]
-shape = SubResource("CapsuleShape_player")
+shape = SubResource("SphereShape_proximity")
