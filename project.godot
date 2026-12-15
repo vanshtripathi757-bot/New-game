@@ -1,11 +1,10 @@
-; Engine configuration file.
-; 3D Survival Game starter project.
+; Godot project configuration - room exploration rebuild.
 
 config_version=5
 
 [application]
 
-config/name="3D Survival Game"
+config/name="The Old House - 3D Exploration"
 run/main_scene="res://scenes/main.tscn"
 
 [rendering]
